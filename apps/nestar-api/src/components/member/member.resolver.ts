@@ -1,5 +1,5 @@
 import { Mutation, Resolver, Query } from '@nestjs/graphql';
-import type { MemberService } from './member.service';
+import { MemberService } from './member.service';
 
 @Resolver()
 export class MemberResolver {
