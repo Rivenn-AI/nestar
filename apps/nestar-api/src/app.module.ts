@@ -8,16 +8,22 @@ import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 
+//==========================
+//MonoReppo katta loyxalar uchun bir nechta reppositor bitta loyxada joylashgan
+//MODUL------> Packagelar  Core,External va File
+//==========================
+
 @Module({
 	imports: [
-		ConfigModule.forRoot(),
+		ConfigModule.forRoot(), //ENV Filelarni qushib beradi
 		GraphQLModule.forRoot({
+			//GraphQL-----> birnechta API larni bir vaqtda olib boradi
 			driver: ApolloDriver,
 			playground: true,
 			autoSchemaFile: true,
 		}),
-		ComponentsModule,
-		DatabaseModule,
+		ComponentsModule, //HTTP-Birmartdalik bog'lanish
+		DatabaseModule, //TCP- Doimiy bog'lanish
 	],
 
 	controllers: [AppController],
