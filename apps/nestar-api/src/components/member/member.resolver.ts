@@ -32,7 +32,7 @@ export class MemberResolver {
 	}
 
 	@Mutation(() => String)
-	public async updateMembe(): Promise<string> {
+	public async updateMember(): Promise<string> {
 		console.log('Mutation:updateMember');
 		return this.memberService.updateMember();
 	}
