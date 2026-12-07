@@ -16,8 +16,8 @@ export class MemberService {
 			//TODO Authintication via Token
 			return result;
 		} catch (err) {
-			console.log('Error,Service.model', err);
-			throw new BadRequestException(err);
+			console.log('Error,Service.model', err.message);
+			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 

@@ -7,6 +7,7 @@ import { ApolloDriver } from '@nestjs/apollo';
 import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
+import { T } from './libs/types/common';
 
 //==========================
 //MonoReppo katta loyxalar uchun bir nechta reppositor bitta loyxada joylashgan
@@ -21,6 +22,15 @@ import { DatabaseModule } from './database/database.module';
 			driver: ApolloDriver,
 			playground: true,
 			autoSchemaFile: true,
+			formatError: (error: T) => {
+				const graphQLFormattedError = {
+					code: error?.extensions.code,
+					message:
+						error?.extensions?.exception?.response?.message || error?.extensions?.response?.message || error?.message,
+				};
+				console.log('GRAPHQL GLOBAL ERR', graphQLFormattedError);
+				return graphQLFormattedError;
+			},
 		}),
 		ComponentsModule, //HTTP-Birmartdalik bog'lanish
 		DatabaseModule, //TCP- Doimiy bog'lanish
