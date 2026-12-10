@@ -19,7 +19,7 @@ export class LoggingInterceptor implements NestInterceptor {
 			const gqlContext = GqlExecutionContext.create(context);
 
 			this.logger.log(`${this.stringify(gqlContext.getContext().req.body)}`, 'REQUEST');
-			//**(2)  Erorrs handing via Grphql */
+			//**(2)  Errors handling via GraphQL */
 
 			//**(1) No Errors giving response below*/
 			return next.handle().pipe(
