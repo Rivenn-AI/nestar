@@ -12,7 +12,7 @@ export class LoggingInterceptor implements NestInterceptor {
 		const requestType = context.getType<GqlContextType>();
 
 		if (requestType === 'http') {
-			next.handle();
+			return next.handle();
 			//Develop if needed
 		} else if (requestType === 'graphql') {
 			//**(1) Print request */

@@ -81,7 +81,7 @@ export class MemberResolver {
 	@UseGuards(RolesGuard)
 	@Query(() => Members)
 	public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
-		console.log('Mutation:getAllMembersByAdmin');
+		console.log('Query:getAllMembersByAdmin');
 
 		return await this.memberService.getAllMembersByAdmin(input);
 	}
@@ -99,7 +99,7 @@ export class MemberResolver {
 	public async imageUploader(
 		@Args({ name: 'file', type: () => GraphQLUpload })
 		{ createReadStream, filename, mimetype }: FileUpload,
-		@Args('target') target: String,
+		@Args('target') target: string,
 	): Promise<string> {
 		console.log('Mutation: imageUploader');
 
@@ -132,7 +132,7 @@ export class MemberResolver {
 		console.log('Mutation: imagesUploader');
 
 		const uploadedImages = [];
-		const promisedList = files.map(async (img: Promise<FileUpload>, index: number): Promise<Promise<void>> => {
+		const promisedList = files.map(async (img: Promise<FileUpload>, index: number): Promise<void> => {
 			try {
 				const { filename, mimetype, encoding, createReadStream } = await img;
 
