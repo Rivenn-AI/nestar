@@ -6,6 +6,6 @@ export interface T {
 
 export interface StatisticsModifier {
 	_id: ObjectId;
-	targetKey: string;
+	targetKey: string; //qaysi ustun uzgarshi
 	modifier: number;
 }

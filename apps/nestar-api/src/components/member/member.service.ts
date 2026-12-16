@@ -146,7 +146,7 @@ export class MemberService {
 
 	public async memberStatsEditor(input: StatisticsModifier): Promise<Member> {
 		console.log('statistics executed');
-		const { _id, targetKey, modifier } = input;
+		const { _id, targetKey, modifier } = input; //computed property key  $inc atomic qushish ayrish amali
 
 		return await this.memberModel.findByIdAndUpdate(_id, { $inc: { [targetKey]: modifier } }, { new: true }).exec();
 	}

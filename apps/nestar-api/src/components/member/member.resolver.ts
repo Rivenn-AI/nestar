@@ -97,23 +97,23 @@ export class MemberResolver {
 	@UseGuards(AuthGuard)
 	@Mutation((returns) => String)
 	public async imageUploader(
-		@Args({ name: 'file', type: () => GraphQLUpload })
+		@Args({ name: 'file', type: () => GraphQLUpload }) // aynan shu main ts mantiq
 		{ createReadStream, filename, mimetype }: FileUpload,
-		@Args('target') target: string,
+		@Args('target') target: string, // rasm qayerga josaqlanshini belgilaydi
 	): Promise<string> {
 		console.log('Mutation: imageUploader');
 
-		if (!filename) throw new Error(Message.UPLOAD_FAILED);
-		const validMime = validMimeTypes.includes(mimetype);
-		if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+		if (!filename) throw new Error(Message.UPLOAD_FAILED); //tekshirdi file bormi
+		const validMime = validMimeTypes.includes(mimetype); //mimetype bu frontentdan kelgan rasm type
+		if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT); //file type tekshirildi
 
-		const imageName = getSerialForImage(filename);
-		const url = `uploads/${target}/${imageName}`;
-		const stream = createReadStream();
-
+		const imageName = getSerialForImage(filename); //frontendan kelgan file + unique name
+		const url = `uploads/${target}/${imageName}`; // url yasadik targetni frontentdan keldi va + unique name
+		const stream = createReadStream(); //file uqish katta filarni kichik qisimlarga bulib yuborib beradi
+		//odatda upload resolver'dan keladi va bizda kattaroq filelarni yuklashda yaxshi yechim
 		const result = await new Promise((resolve, reject) => {
 			stream
-				.pipe(createWriteStream(url))
+				.pipe(createWriteStream(url)) //uqilgan malumotni yozisshga uzatishfile yozish
 				.on('finish', async () => resolve(true))
 				.on('error', () => reject(false));
 		});
@@ -125,16 +125,17 @@ export class MemberResolver {
 	@UseGuards(AuthGuard)
 	@Mutation((returns) => [String])
 	public async imagesUploader(
-		@Args('files', { type: () => [GraphQLUpload] })
+		@Args('files', { type: () => [GraphQLUpload] }) //multi part-form datadan kelgan malumot ushlab olish
 		files: Promise<FileUpload>[],
-		@Args('target') target: String,
+		@Args('target') target: string,
 	): Promise<string[]> {
 		console.log('Mutation: imagesUploader');
 
-		const uploadedImages = [];
+		const uploadedImages = []; //rasmlar url manzilni bitta yerga saqlaydi
 		const promisedList = files.map(async (img: Promise<FileUpload>, index: number): Promise<void> => {
+			//map +async bir vaqtda yuklash
 			try {
-				const { filename, mimetype, encoding, createReadStream } = await img;
+				const { filename, mimetype, encoding, createReadStream } = await img; //object destructing, haqiyqiy file nomi turi va uqish oqimi kerak
 
 				const validMime = validMimeTypes.includes(mimetype);
 				if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);

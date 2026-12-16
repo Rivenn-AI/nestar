@@ -7,10 +7,12 @@ export const availableMemberSorts = ['createdAt', 'updatedAt', 'memberLikes', 'm
 
 //** IMAGE CONFIGURATION */
 
-export const validMimeTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+export const validMimeTypes = ['image/png', 'image/jpg', 'image/jpeg']; //ruxsat etilgan typelar
+
 export const getSerialForImage = (filename: string) => {
-	const ext = path.parse(filename).ext;
-	return uuidv4() + ext;
+	//rasm faylining nomini UUID orqali unique (takrorlanmaydigan) nomga almashtirish.
+	const ext = path.parse(filename).ext; //fayl nomini qismlarga ajratadi va .ext orqali uning kengaytmasini oladi.
+	return uuidv4() + ext; //random unique ID yaratadi.
 };
 
 export const shapeIntoMongoObjectId = (target: any) => {
