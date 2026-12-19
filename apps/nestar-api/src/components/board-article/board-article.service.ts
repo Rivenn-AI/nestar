@@ -92,7 +92,7 @@ export class BoardArticleService {
 					articleStatus: BoardArticleStatus.ACTIVE,
 				},
 				input,
-				{},
+				{ new: true },
 			)
 			.exec();
 
