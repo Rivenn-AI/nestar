@@ -32,6 +32,8 @@ export class PropertyResolver {
 		input.memberId = memberId;
 		return await this.propertyService.createProperty(input);
 	}
+
+	////////////=============>>>>>>>>>>>>>>>>>>>.Today's Lesson
 	@UseGuards(WithoutGuard)
 	@Query(() => Property)
 	public async getProperty(

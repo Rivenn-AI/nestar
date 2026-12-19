@@ -41,7 +41,7 @@ export class PropertyService {
 		const search: T = {
 			_id: propertyId,
 			propertyStatus: PropertyStatus.ACTIVE,
-		};
+		}; //destruction
 		const targetProperty: Property = await this.propertyModel.findOne(search).lean().exec();
 		if (!targetProperty) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 		if (memberId) {
@@ -72,13 +72,13 @@ export class PropertyService {
 	}
 
 	public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<Property> {
-		let { propertyStatus, soldAt, deletedAt } = input;
+		let { propertyStatus, soldAt, deletedAt } = input; //destruction
 
 		const search: T = {
 			_id: input._id,
 			memberId: memberId,
 			propertyStatus: PropertyStatus.ACTIVE,
-		};
+		}; //obyekt yaratish
 
 		if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
 		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
