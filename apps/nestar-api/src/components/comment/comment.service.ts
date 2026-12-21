@@ -121,4 +121,34 @@ export class CommentService {
 		if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
 		return result;
 	}
+
+	// private async commentStatsEditor(
+	//     commentGroup: CommentGroup,
+	//     commentRefId: ObjectId,
+	//     modifier: number,
+	// ): Promise<void> {
+	//     switch (commentGroup) {
+	//         case CommentGroup.PROPERTY:
+	//             await this.propertyService.propertyStatsEditor({
+	//                 _id: commentRefId,
+	//                 targetKey: 'propertyComments',
+	//                 modifier,
+	//             });
+	//             break;
+	//         case CommentGroup.ARTICLE:
+	//             await this.boardArticleService.boardArticleStatsEditor({
+	//                 _id: commentRefId,
+	//                 targetKey: 'articleComments',
+	//                 modifier,
+	//             });
+	//             break;
+	//         case CommentGroup.MEMBER:
+	//             await this.memberService.memberStatsEditor({
+	//                 _id: commentRefId,
+	//                 targetKey: 'memberComments',
+	//                 modifier,
+	//             });
+	//             break;
+	//     }
+	// }
 }

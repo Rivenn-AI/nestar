@@ -28,7 +28,6 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Mutation: createBoardArticle');
-
 		return await this.boardArticleService.createBoardArticle(memberId, input);
 	}
 
@@ -38,10 +37,8 @@ export class BoardArticleResolver {
 		@Args('articleId') input: string,
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
-		console.log('Query: getProperty');
-
+		console.log('Query: getBoardArticle');
 		const articleId = shapeIntoMongoObjectId(input);
-
 		return await this.boardArticleService.getBoardArticle(memberId, articleId);
 	}
 
@@ -52,9 +49,7 @@ export class BoardArticleResolver {
 		@AuthMember('_id') memberId: ObjectId,
 	): Promise<BoardArticle> {
 		console.log('Mutation: updateBoardArticle');
-
 		input._id = shapeIntoMongoObjectId(input._id);
-
 		return await this.boardArticleService.updateBoardArticle(memberId, input);
 	}
 

@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+	BadRequestException,
+	ForbiddenException,
+	Injectable,
+	InternalServerErrorException,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member';
@@ -37,14 +43,14 @@ export class MemberService {
 		const response: Member = await this.memberModel.findOne({ memberNick }).select('+memberPassword').exec();
 
 		if (!response || response.memberStatus === MemberStatus.DELETE) {
-			throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+			throw new UnauthorizedException(Message.NO_MEMBER_NICK);
 		} else if (response.memberStatus === MemberStatus.BLOCK) {
-			throw new InternalServerErrorException(Message.BLOCKED_USER);
+			throw new ForbiddenException(Message.BLOCKED_USER);
 		}
 		const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
 
 		if (!isMatch) {
-			throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+			throw new UnauthorizedException(Message.WRONG_PASSWORD);
 		}
 
 		response.accessToken = await this.authService.createToken(response);
@@ -53,6 +59,9 @@ export class MemberService {
 	}
 
 	public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
+		if (input.memberPassword) {
+			input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+		}
 		const result: Member = await this.memberModel
 			.findOneAndUpdate(
 				{
@@ -139,6 +148,9 @@ export class MemberService {
 	}
 
 	public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
+		if (input.memberPassword) {
+			input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+		}
 		const result: Member = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 		return result;
