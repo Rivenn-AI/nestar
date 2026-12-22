@@ -109,6 +109,12 @@ export class MemberService {
 		}
 		return targetMember;
 	}
+	private async checkSubscription(followerId: ObjectId, followingId: ObjectId): Promise<MeFollowed[]> {
+		const result = await this.followModel
+			.findOne({ followingId: followingId, followerId: followerId, myFollowing: true })
+			.exec();
+		return result ? [{ followerId, followingId, myFollowing: true }] : [];
+	}
 
 	public async getAgents(memberId: ObjectId, input: AgentsInquiry): Promise<Members> {
 		const { text } = input.search;
@@ -182,12 +188,6 @@ export class MemberService {
 		const result: Member = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 		return result;
-	}
-	public async checkSubscription(followerId: ObjectId, followingId: ObjectId): Promise<MeFollowed[]> {
-		const result = await this.followModel
-			.findOne({ followingId: followingId, followerId: followerId, myFollowing: true })
-			.exec();
-		return result ? [{ followerId, followingId, myFollowing: true }] : [];
 	}
 
 	public async memberStatsEditor(input: StatisticsModifier): Promise<Member> {
