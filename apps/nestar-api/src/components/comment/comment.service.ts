@@ -9,7 +9,7 @@ import { Direction, Message } from '../../libs/enums/common.enum';
 import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum';
 import { CommentUpdate } from '../../libs/dto/comment/comment.update';
 import { Comment, Comments } from '../../libs/dto/comment/comment';
-import { lookupMember } from '../../libs/config';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { T } from '../../libs/types/common';
 @Injectable()
 export class CommentService {
@@ -22,6 +22,10 @@ export class CommentService {
 	) {}
 	public async createComment(memberId: ObjectId, input: CommentInput): Promise<Comment> {
 		input.memberId = memberId;
+
+		// comment yoziladigan obyekt mavjud va ACTIVE ekanini tekshirish (topilmasa NO_DATA_FOUND tashlanadi)
+		await this.checkCommentTarget(input.commentGroup, input.commentRefId);
+
 		let result = null;
 		try {
 			result = await this.commentModel.create(input);
@@ -29,33 +33,9 @@ export class CommentService {
 			console.log('Error, Service.model:', err.message);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}
-		switch (input.commentGroup) {
-			case CommentGroup.PROPERTY:
-				await this.propertyService.propertyStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'propertyComments',
-					modifier: 1,
-				});
-				break;
-
-			case CommentGroup.ARTICLE:
-				await this.boardArticleService.boardArticleStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'articleComments',
-					modifier: 1,
-				});
-				break;
-
-			case CommentGroup.MEMBER:
-				await this.memberService.memberStatsEditor({
-					_id: input.commentRefId,
-					targetKey: 'memberComments',
-					modifier: 1,
-				});
-				break;
-		}
-
 		if (!result) throw new InternalServerErrorException(Message.CREATE_FAILED);
+
+		await this.commentStatsEditor(input.commentGroup, input.commentRefId, 1);
 
 		return result;
 	}
@@ -77,6 +57,11 @@ export class CommentService {
 
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
+		// comment o'chirilgan bo'lsa, hisoblagichni kamaytirish
+		if (input.commentStatus === CommentStatus.DELETE) {
+			await this.commentStatsEditor(result.commentGroup, result.commentRefId, -1);
+		}
+
 		return result;
 	}
 
@@ -84,7 +69,7 @@ export class CommentService {
 		const { commentRefId } = input.search;
 
 		const match: T = {
-			commentRefId: commentRefId,
+			commentRefId: shapeIntoMongoObjectId(commentRefId),
 			commentStatus: CommentStatus.ACTIVE,
 		};
 
@@ -102,53 +87,52 @@ export class CommentService {
 						{ $limit: input.limit },
 						// meLiked
 						lookupMember,
-						{ $unwind: '$memberData' },
+						{ $unwind: { path: '$memberData', preserveNullAndEmptyArrays: true } },
 					],
 					metaCounter: [{ $count: 'total' }],
 				},
 			},
 		]);
 
-		if (!result.length) {
-			throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-		}
-
+		// $facet doim bitta element qaytaradi; comment bo'lmasa bo'sh ro'yxat qaytadi
 		return result[0];
 	}
 
 	public async removeCommentByAdmin(input: ObjectId): Promise<Comment> {
 		const result = await this.commentModel.findByIdAndDelete(input);
 		if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+
+		// oldin DELETE qilinmagan bo'lsa, hisoblagich hali kamaymagan
+		if (result.commentStatus === CommentStatus.ACTIVE) {
+			await this.commentStatsEditor(result.commentGroup, result.commentRefId, -1);
+		}
+
 		return result;
 	}
 
-	// private async commentStatsEditor(
-	//     commentGroup: CommentGroup,
-	//     commentRefId: ObjectId,
-	//     modifier: number,
-	// ): Promise<void> {
-	//     switch (commentGroup) {
-	//         case CommentGroup.PROPERTY:
-	//             await this.propertyService.propertyStatsEditor({
-	//                 _id: commentRefId,
-	//                 targetKey: 'propertyComments',
-	//                 modifier,
-	//             });
-	//             break;
-	//         case CommentGroup.ARTICLE:
-	//             await this.boardArticleService.boardArticleStatsEditor({
-	//                 _id: commentRefId,
-	//                 targetKey: 'articleComments',
-	//                 modifier,
-	//             });
-	//             break;
-	//         case CommentGroup.MEMBER:
-	//             await this.memberService.memberStatsEditor({
-	//                 _id: commentRefId,
-	//                 targetKey: 'memberComments',
-	//                 modifier,
-	//             });
-	//             break;
-	//     }
-	// }
+	private async checkCommentTarget(commentGroup: CommentGroup, commentRefId: ObjectId): Promise<void> {
+		// memberId = null: view yozilmaydi, faqat ACTIVE obyekt qidiriladi
+		switch (commentGroup) {
+			case CommentGroup.PROPERTY:
+				await this.propertyService.getProperty(null, commentRefId);
+				break;
+			case CommentGroup.ARTICLE:
+				await this.boardArticleService.getBoardArticle(null, commentRefId);
+				break;
+			case CommentGroup.MEMBER:
+				await this.memberService.getMember(null, commentRefId);
+				break;
+		}
+	}
+
+	private async commentStatsEditor(group: CommentGroup, refId: ObjectId, modifier: number) {
+		switch (group) {
+			case CommentGroup.PROPERTY:
+				return this.propertyService.propertyStatsEditor({ _id: refId, targetKey: 'propertyComments', modifier });
+			case CommentGroup.ARTICLE:
+				return this.boardArticleService.boardArticleStatsEditor({ _id: refId, targetKey: 'articleComments', modifier });
+			case CommentGroup.MEMBER:
+				return this.memberService.memberStatsEditor({ _id: refId, targetKey: 'memberComments', modifier });
+		}
+	}
 }
