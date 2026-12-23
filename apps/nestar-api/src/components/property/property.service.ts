@@ -7,7 +7,7 @@ import {
 	PropertiesInquiry,
 	AgentPropertiesInquiry,
 	AllPropertiesInquiry,
-	type OrdinaryInquiry,
+	OrdinaryInquiry,
 } from '../../libs/dto/property/property.input';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { MemberService } from '../member/member.service';
@@ -161,6 +161,9 @@ export class PropertyService {
 
 	public async getFavorities(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
 		return await this.likeService.getFavoritieProperties(memberId, input);
+	}
+	public async getVisited(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+		return await this.viewService.getVisitedProperties(memberId, input);
 	}
 
 	public async getAgentProperties(memberId: ObjectId, input: AgentPropertiesInquiry): Promise<Properties> {

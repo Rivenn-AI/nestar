@@ -77,6 +77,15 @@ export class PropertyResolver {
 		console.log('Query: getFavorities');
 		return await this.propertyService.getFavorities(memberId, input);
 	}
+	@UseGuards(AuthGuard)
+	@Query(() => Properties)
+	public async getVisited(
+		@Args('input') input: OrdinaryInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Properties> {
+		console.log('Query: getVisited');
+		return await this.propertyService.getVisited(memberId, input);
+	}
 
 	@Roles(MemberType.AGENT)
 	@UseGuards(RolesGuard)
