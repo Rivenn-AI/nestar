@@ -8,6 +8,7 @@ import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
+import { SocketModule } from './socket/socket.module';
 
 //==========================
 //MonoReppo katta loyxalar uchun bir nechta reppositor bitta loyxada joylashgan
@@ -33,7 +34,7 @@ import { T } from './libs/types/common';
 			},
 		}),
 		ComponentsModule, //HTTP-Birmartdalik bog'lanish
-		DatabaseModule, //TCP- Doimiy bog'lanish
+		DatabaseModule, SocketModule, //TCP- Doimiy bog'lanish
 	],
 
 	controllers: [AppController],
