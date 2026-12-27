@@ -16,7 +16,7 @@ export class SocketGateway implements OnGatewayInit {
 		this.logger.log(`==Client cnnected total; ${this.summaryClient}==`);
 	}
 
-	handleDisconnection(client: WebSocket) {
+	handleDisconnect(client: WebSocket) {
 		this.summaryClient--;
 		this.logger.log(`==Client discnnected total; ${this.summaryClient}==`);
 	}
